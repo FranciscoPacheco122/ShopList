@@ -1,0 +1,1 @@
+ShopList es una aplicación .netMAUI que registra una lista de compras
