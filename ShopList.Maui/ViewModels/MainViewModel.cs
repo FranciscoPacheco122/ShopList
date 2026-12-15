@@ -1,8 +1,9 @@
-﻿using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ShopList.Maui.Data;
 using ShopList.Maui.Models;
 using ShopList.Maui.Views;
+using System.Collections.ObjectModel;
 
 namespace ShopList.Maui.ViewModels
 {
@@ -10,43 +11,46 @@ namespace ShopList.Maui.ViewModels
     {
         [ObservableProperty]
         private ObservableCollection<ShopListitem> _items;
-
         public MainViewModel()
         {
-            Items = new ObservableCollection<ShopListitem>();
             LoadItems();
         }
-        private void LoadItems()
+        public async Task LoadItems()
         {
-            Items.Add(new ShopListitem
-            {
-
-                Nombre = "Leche",
-                Cantidad = 2,
-                Comprado = false
-            });
-
-            Items.Add(new ShopListitem
-            {
-
-                Nombre = "Pan",
-                Cantidad = 1,
-                Comprado = true
-            });
-
-            Items.Add(new ShopListitem
-            {
-
-                Nombre = "Harina",
-                Cantidad = 3,
-                Comprado = false
-            });
+            var allItems = await AppSQLiteDataBase.GetAllAsync();
+            Items = new ObservableCollection<ShopListitem>(allItems);
+        }
+        [RelayCommand]
+        private async Task ShowItemDetailFormAsync(ShopListitem item)
+        {
+            await Shell.Current.GoToAsync(
+                nameof(ItemDetailPage),
+                new Dictionary<string, object>
+                {
+                    {"Item", item }
+                });
         }
 
         [RelayCommand]
-        private async Task ShowNewItemForm()
+        private async Task ShowNewItemFormAsync()
         {
-            await Shell.Current.GoToAsync(nameof(EditShopListItemPage));
+            await Shell.Current.GoToAsync(
+                nameof(EditShopListItemPage),
+                new Dictionary<string, object>
+                {
+                    {"Item", new ShopListitem()},
+                    {"ParentRefreshAction", RefreshAddedAsync }
+                }
+             );
+
         }
-    }    
+
+        public async Task RefreshAddedAsync(ShopListitem addedItem)
+        {
+            if (addedItem is not null)
+            {
+                Items.Add(addedItem);
+            }
+        }
+    }
 }
