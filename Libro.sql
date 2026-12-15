@@ -1,4 +1,0 @@
-﻿USE master;
-
-CREATE DATABASE Libros;
-GO
